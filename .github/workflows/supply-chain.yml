@@ -1,0 +1,49 @@
+name: Supply chain
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt cyclonedx-py==1.0.1
+      - run: pytest -q
+      - name: Install the service dependencies into their own environment
+        run: | 
+          python - venv .venv
+          .venv/bin/pip install -q -r requirement.tx
+      - name: Build the SBOM
+        run: |
+          set -o pipefail
+          python scripts/check_licenses.py --sbom sbom.json --policy LICENSE_POLICY.json | tee license-report.md
+      - name: Summary
+        if: always()
+        run: cat license-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+           name: sbom
+           path: sbom.json
+  releases:
+    needs: licenses
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: sbom
+      - name: Attach the SBOM to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$GITHUB_REF_NAME}" sbom.json -R "$GITHUB_REPO"
