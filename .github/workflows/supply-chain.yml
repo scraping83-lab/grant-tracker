@@ -21,7 +21,7 @@ jobs:
       - name: Install the service dependencies into their own environment
         run: | 
           python -m venv .venv
-          .venv/bin/pip install -q -r requirements.tx
+          .venv/bin/pip install -q -r requirements.txt
       - name: Build the SBOM
         run: cyclonedx-py environment .venv/bin/python --of json -o sbom.json --no-validate
       - name: Check the licenses against the policy
@@ -34,9 +34,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-           name: sbom
-           path: sbom.json
-  releases:
+          name: sbom
+          path: sbom.json
+  release:
     needs: licenses
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -48,4 +48,4 @@ jobs:
       - name: Attach the SBOM to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$GITHUB_REF_NAME}" sbom.json -R "$GITHUB_REPO"
+        run: gh release upload "${GITHUB_REF_NAME}" sbom.json -R "$GITHUB_REPO"
