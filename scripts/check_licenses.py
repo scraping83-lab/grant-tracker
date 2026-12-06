@@ -29,7 +29,7 @@ def main():
   policy = load(args.policy)
   approved_ids = set(policy["approved"])
   
-  ignored = set[policy.get("ignore", []))
+  ignored = set(policy.get("ignore", []))
   components = [c for c in load(args.sbom)["components"] if c["name"] not in ignored]
   violations = []
   print("| package | version | licenses | verdict |")
