@@ -20,9 +20,11 @@ jobs:
       - run: pytest -q
       - name: Install the service dependencies into their own environment
         run: | 
-          python - venv .venv
-          .venv/bin/pip install -q -r requirement.tx
+          python -m venv .venv
+          .venv/bin/pip install -q -r requirements.tx
       - name: Build the SBOM
+        run: cyclonedx-py environment .venv/bin/python --of json -o sbom.json --no-validate
+      - name: Check the licenses against the policy
         run: |
           set -o pipefail
           python scripts/check_licenses.py --sbom sbom.json --policy LICENSE_POLICY.json | tee license-report.md
