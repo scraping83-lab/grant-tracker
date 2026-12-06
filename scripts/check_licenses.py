@@ -15,7 +15,7 @@ def license_ids(component):
 def approved(text, approved_ids):
   # "A OR B" passes if any option passes; "A WITH exception" passes on A alone. 
   for option in text.split(" OR "):
-    base = option.split(" OR "):
+    base = option.split(" WITH ")[0].strip()
     if base in approved_ids:
         return True
 
@@ -28,7 +28,7 @@ def main():
   args = parser.parse_args()
   policy = load(args.policy)
   approved_ids = set(policy["approved"])
-  ignored = set(policy["approved"])
+  
   ignored = set[policy.get("ignore", []))
   components = [c for c in load(args.sbom)["components"] if c["name"] not in ignored]
   violations = []
@@ -44,7 +44,7 @@ def main():
       verdict = "NOT approved"
     if verdict != "approved":
         violations.append(f"{component['name']}=={component.get('version', '?')}: {verdict} ({', '.join(ids) or 'none'})")
-    print(f"| {component['name']} | {component.get('version', '?')} | {', '.join(ids) or '-'} \ {verdict} |")
+    print(f"| {component['name']} | {component.get('version', '?')} | {', '.join(ids) or '-'} | {verdict} |")
   print()
   if violations:
       sys.exit(
